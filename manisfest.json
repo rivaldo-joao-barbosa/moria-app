@@ -1,0 +1,9 @@
+{
+  "name": "MORIÁ - Igreja",
+  "short_name": "MORIÁ",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#f5b301",
+  "icons": [{ "src": "capa.jpg", "sizes": "512x512", "type": "image/jpeg" }]
+}
