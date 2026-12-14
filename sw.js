@@ -1,52 +1,73 @@
 
-const CACHE_NAME = "moria-offline-v1";
+const CACHE_NAME = "moria-offline-v2";
 
-const FILES_TO_CACHE = [
+const ARQUIVOS = [
   "./",
-  "./index.html"
+  "./index.html",
+  "./manifest.json",
+  "./capa.jpg"
 ];
 
-// Instalação e armazenamento
-self.addEventListener("install", event => {
+self.addEventListener("install", function(event) {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(FILES_TO_CACHE))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(function(cache) {
+      return cache.addAll(ARQUIVOS);
+    })
   );
+
+  self.skipWaiting();
 });
 
-// Ativar nova versão
-self.addEventListener("activate", event => {
+self.addEventListener("activate", function(event) {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
-      )
-    ).then(() => self.clients.claim())
+    caches.keys().then(function(names) {
+      return Promise.all(
+        names
+          .filter(function(name) {
+            return name !== CACHE_NAME;
+          })
+          .map(function(name) {
+            return caches.delete(name);
+          })
+      );
+    })
   );
+
+  self.clients.claim();
 });
 
-// Abrir o aplicativo sem Internet
-self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
+self.addEventListener("fetch", function(event) {
+  const request = event.request;
 
-  const url = new URL(event.request.url);
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
 
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(event.request)
-      .then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME)
-            .then(cache => cache.put(event.request, copy));
-        }
-        return response;
-      })
-      .catch(() => caches.match(event.request)
-        .then(response => response || caches.match("./index.html")))
+    fetch(request).then(function(response) {
+      if (response && response.ok) {
+        const copy = response.clone();
+
+        caches.open(CACHE_NAME).then(function(cache) {
+          cache.put(request, copy);
+        });
+      }
+
+      return response;
+    }).catch(async function() {
+      const cached = await caches.match(request);
+
+      if (cached) return cached;
+
+      if (request.mode === "navigate") {
+        return await caches.match("./index.html");
+      }
+
+      return new Response("Sem ligação à Internet.", {
+        status: 503
+      });
+    })
   );
 });
