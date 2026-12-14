@@ -1,73 +1,83 @@
 
-const CACHE_NAME = "moria-offline-v2";
+const CACHE_NAME = "moria-offline-v3";
 
-const ARQUIVOS = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./capa.jpg"
-];
+self.addEventListener("install", async function(event) {
+  event.waitUntil((async function() {
+    const cache = await caches.open(CACHE_NAME);
 
-self.addEventListener("install", function(event) {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(function(cache) {
-      return cache.addAll(ARQUIVOS);
-    })
-  );
+    const pagina = new URL(
+      "index.html",
+      self.registration.scope
+    );
 
-  self.skipWaiting();
+    const resposta = await fetch(pagina);
+
+    if (!resposta.ok) {
+      throw new Error("Não foi possível guardar a página.");
+    }
+
+    await cache.put(pagina, resposta.clone());
+
+    await cache.put(
+      self.registration.scope,
+      resposta.clone()
+    );
+
+    self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", function(event) {
-  event.waitUntil(
-    caches.keys().then(function(names) {
-      return Promise.all(
-        names
-          .filter(function(name) {
-            return name !== CACHE_NAME;
-          })
-          .map(function(name) {
-            return caches.delete(name);
-          })
-      );
-    })
-  );
+  event.waitUntil((async function() {
+    const nomes = await caches.keys();
 
-  self.clients.claim();
+    await Promise.all(
+      nomes
+        .filter(nome => nome.startsWith("moria-offline-") &&
+                        nome !== CACHE_NAME)
+        .map(nome => caches.delete(nome))
+    );
+
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("fetch", function(event) {
-  const request = event.request;
+  const pedido = event.request;
 
-  if (request.method !== "GET") return;
+  if (pedido.method !== "GET") return;
 
-  const url = new URL(request.url);
+  const url = new URL(pedido.url);
 
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    fetch(request).then(function(response) {
-      if (response && response.ok) {
-        const copy = response.clone();
+  event.respondWith((async function() {
+    try {
+      const resposta = await fetch(pedido);
 
-        caches.open(CACHE_NAME).then(function(cache) {
-          cache.put(request, copy);
-        });
+      if (resposta.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(pedido, resposta.clone());
       }
 
-      return response;
-    }).catch(async function() {
-      const cached = await caches.match(request);
+      return resposta;
 
-      if (cached) return cached;
+    } catch (erro) {
+      const guardado = await caches.match(pedido);
 
-      if (request.mode === "navigate") {
-        return await caches.match("./index.html");
+      if (guardado) return guardado;
+
+      if (pedido.mode === "navigate") {
+        const pagina = await caches.match(
+          new URL("index.html", self.registration.scope).href
+        );
+
+        if (pagina) return pagina;
       }
 
-      return new Response("Sem ligação à Internet.", {
+      return new Response("Conteúdo indisponível offline.", {
         status: 503
       });
-    })
-  );
+    }
+  })());
 });
