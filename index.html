@@ -1,138 +1,76 @@
 
-<!DOCTYPE html>
-<html lang="pt">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MORIÁ - Igreja</title>
-<style>
-*{box-sizing:border-box}
-body{
-font-family:Arial,sans-serif;
-margin:0;background:#0f172a;color:white;
-text-align:center;padding-bottom:30px
-}
-header{
-background:#f5b301;color:#0f172a;
-padding:30px 15px
-}
-header h1{font-size:34px;margin:0}
-header p{margin:8px 0}
-.card{
-background:#1e293b;margin:18px 15px;
-padding:20px;border-radius:15px;
-text-align:left
-}
-h2{color:#f5b301;margin-top:0}
-.anuncio{
-background:#334155;padding:16px;
-border-left:5px solid #f5b301;
-border-radius:8px;line-height:1.6
-}
-.btn{
-display:block;padding:15px;
-border-radius:10px;text-decoration:none;
-font-weight:bold;text-align:center;
-margin:12px 0;color:white
-}
-.whatsapp{background:#25D366}
-.videos{background:#2563eb}
-.biblia{background:#64748b}
-.info{line-height:1.8}
-footer{
-background:#1e293b;padding:20px;
-color:#cbd5e1;margin-top:25px
-}
-</style>
-</head>
+const CACHE_NAME = "moria-offline-v1";
 
-<body>
-<a href="https://wa.me/245965841566" style="display:block;background:#25D366;color:white;padding:15px;border-radius:12px;text-decoration:none;font-weight:bold;text-align:center;margin:15px;">🟢 WHATSAPP - 965841566</a>
-<header>
-<h1>🙏 MORIÁ</h1>
-<p>Igreja Evangélica Comunidade Cristã Moriá</p>
-< p > Fé • Adoração • Comunhão </ p >
-</ cabeçalho >
+const ARQUIVOS = [
+  "./",
+  "./index.html"
+];
 
-< div  class = "card" >
-< h2 > 📢 ANÚNCIOS DA IGREJA </ h2 >
-< div  class = "anuncio" >
-<strong> AVISOS IMPORTANTES </strong>​​​
-< p > Conferência para toda igreja,Não fique de fora, pelas 19:00 horas. </ p >
-< p>Dados: Dados: 09 a 11 do mesmo ano.</p>>Data: Data: 09 á 11 de mesmo ano.</p>
-</div>div>
-</div>div>
+self.addEventListener("install", function(event) {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(function(cache) {
+      return cache.addAll(ARQUIVOS);
+    })
+  );
 
-<div class="card">div class="card">
-<h2>🙏 Horários dos Cultos</h2>h2>🙏 Horários dos Cultos</h2>
-<div class="info">div class="info">
-<p>⛪ Domingo: 10h00 - Culto Devolcional</p>p>⛪ Domingo: 10h00 - Culto Devolcional</p>
-<p>📖 Quarta-feira: 19h30 - Oração</p>p>📖 Quarta-feira: 19h30 - Oração</p>
-<p>🔥 Sexta-feira: 19h30 - Estudo Bíblico</p>p>🔥 Sexta-feira: 19h30 - Estudo Bíblico</p>
-</div>div>
-</div>div>
+  self.skipWaiting();
+});
 
-<div class="card">div class="card">
-<h2>📖 Versículo do Dia</h2>h2>📖 Versículo do Dia</h2>
-<p>Não andeis ansiosos por alguma coisa.p>Não andeis ansiosos por coisa alguma.
-— Filipenses 4:6</p></p>
-</div>div>
+self.addEventListener("activate", function(event) {
+  event.waitUntil(
+    caches.keys().then(function(nomes) {
+      return Promise.all(
+        nomes
+          .filter(function(nome) {
+            return nome !== CACHE_NAME;
+          })
+          .map(function(nome) {
+            return caches.delete(nome);
+          })
+      );
+    })
+  );
 
-<div class="card">div class="card">
-<h2>🎥 Vídeos e Gravações</h2>h2>🎥 Vídeos e Gravações</h2>
-<p>Assista às pregações e mensagens da igreja.</p>p>Assista às pregações e mensagens da igreja.</p>
+  self.clients.claim();
+});
 
-<a class="btn videos" href="https://www.youtube.com/"a class="btn videos" href="https://www.youtube.com/"
-target="_blank">▶️ Ver Vídeos</a>="_blank">▶️ Ver Vídeos</a>
+self.addEventListener("fetch", function(event) {
+  const pedido = event.request;
 
-<a class="btn videos" href="https://www.youtube.com/"a class="btn videos" href="https://www.youtube.com/"
-target="_blank">🎙️ Gravações e Pregações</a>="_blank">🎙️ Gravações e Pregações</a>
+  if (pedido.method !== "GET") return;
 
-<p>Os links dos vídeos específicos podem ser escolhidosp>Os links dos vídeos específicos poderão
-ser adicionado posteriormente.</p></p>
-</div>div>
+  const url = new URL(pedido.url);
 
-<div class="card">div class="card">
-<h2>📱 Fala Connosco</h2>h2>📱 Fala Connosco</h2>
-<a class="btn whatsapp"a class="btn whatsapp"
-href="https://wa.me/245965841566"="https://wa.me/245965841566"
-target="_blank">="_blank">
-🟢 WhatsApp - 965841566
-</a>a>
-</div>div>
+  if (url.origin !== self.location.origin) return;
 
-<div class="card">div class="card">
-<h2>📚 Bíblia Sagrada</h2>h2>📚 Bíblia Sagrada</h2>
-<a class="btn biblia"a class="btn biblia"
-href="https://www.bible.com/pt"="https://www.bible.com/pt"
-target="_blank">📖 Leia a Bíblia Online</a>="_blank">📖 Ler a Bíblia Online</a>
-</div>div>
+  event.respondWith(
+    fetch(pedido)
+      .then(function(resposta) {
+        if (resposta && resposta.ok) {
+          const copia = resposta.clone();
 
-<div class="card">div class="card">
-<h2>⛪ Sobre Nós</h2>h2>⛪ Sobre Nós</h2>
-<p class="info">
-Igreja Evangélica Comunidade Cristã Moriá.
-Uma família unida em Cristo, dedicada
-à oração, adoração, comunhão e divulgação
-da Palavra de Deus.
-</p>
-</div>
+          caches.open(CACHE_NAME).then(function(cache) {
+            cache.put(pedido, copia);
+          });
+        }
 
-<footer>
-<p>© Rivaldo João Barbosa</p>
-<p>Jesus Cristo é o centro da nossa fé.</p>
-</footer>
+        return resposta;
+      })
+      .catch(async function() {
+        const guardado = await caches.match(pedido);
 
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .then(() => console.log("Moriá: modo offline ativado"))
-      .catch(error => console.log(error));
-  });
-}
-</script>
+        if (guardado) return guardado;
 
-</body>
-</html>
+        if (pedido.mode === "navigate") {
+          return await caches.match("./index.html");
+        }
 
+        return new Response("Sem ligação à Internet.", {
+          status: 503,
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8"
+          }
+        });
+      })
+  );
+});
