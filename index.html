@@ -1,76 +1,299 @@
 
-const CACHE_NAME = "moria-offline-v1";
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14532d">
 
-const ARQUIVOS = [
-  "./",
-  "./index.html"
-];
+<title>MORIÁ - Igreja Evangélica</title>
 
-self.addEventListener("install", function(event) {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(function(cache) {
-      return cache.addAll(ARQUIVOS);
-    })
-  );
+<link rel="manifest" href="./manifest.json">
 
-  self.skipWaiting();
-});
+<style>
+* {
+  box-sizing: border-box;
+}
 
-self.addEventListener("activate", function(event) {
-  event.waitUntil(
-    caches.keys().then(function(nomes) {
-      return Promise.all(
-        nomes
-          .filter(function(nome) {
-            return nome !== CACHE_NAME;
-          })
-          .map(function(nome) {
-            return caches.delete(nome);
-          })
-      );
-    })
-  );
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f5f2;
+  color: #222;
+}
 
-  self.clients.claim();
-});
+header {
+  background: linear-gradient(135deg, #111, #14532d);
+  color: white;
+  text-align: center;
+  padding: 25px 15px;
+  border-bottom: 5px solid #e2b52b;
+}
 
-self.addEventListener("fetch", function(event) {
-  const pedido = event.request;
+header img {
+  width: 100%;
+  max-width: 350px;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
 
-  if (pedido.method !== "GET") return;
+header h1 {
+  margin: 5px;
+  font-size: 30px;
+}
 
-  const url = new URL(pedido.url);
+header p {
+  margin: 8px;
+}
 
-  if (url.origin !== self.location.origin) return;
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 12px;
+}
 
-  event.respondWith(
-    fetch(pedido)
-      .then(function(resposta) {
-        if (resposta && resposta.ok) {
-          const copia = resposta.clone();
+.estado {
+  text-align: center;
+  padding: 10px;
+  color: #14532d;
+  font-weight: bold;
+}
 
-          caches.open(CACHE_NAME).then(function(cache) {
-            cache.put(pedido, copia);
-          });
-        }
+.cartao {
+  background: white;
+  margin: 15px 0;
+  padding: 18px;
+  border-radius: 14px;
+  box-shadow: 0 2px 9px #00000015;
+}
 
-        return resposta;
+h2 {
+  color: #14532d;
+  font-size: 20px;
+  margin-top: 0;
+}
+
+.anuncio {
+  background: #fff5d6;
+  border-left: 5px solid #d6a400;
+}
+
+.info {
+  line-height: 1.8;
+}
+
+.botao {
+  display: block;
+  padding: 14px;
+  margin: 12px 0;
+  border-radius: 9px;
+  text-decoration: none;
+  text-align: center;
+  font-weight: bold;
+  color: white;
+  background: #14532d;
+}
+
+.whatsapp {
+  background: #25d366;
+}
+
+.videos {
+  background: #c62828;
+}
+
+.biblia {
+  background: #365b9d;
+}
+
+footer {
+  background: #14532d;
+  color: white;
+  text-align: center;
+  padding: 22px 10px;
+  margin-top: 20px;
+}
+
+footer p {
+  margin: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="./capa.jpg" alt="Capa da Igreja Moriá">
+
+  <h1>🙏 MORIÁ</h1>
+
+  <p>Igreja Evangélica Comunidade Cristã Moriá</p>
+
+  <p>Fé • Adoração • Comunhão</p>
+</header>
+
+<main>
+
+<div class="estado" id="estado">
+  A preparar a aplicação...
+</div>
+
+<section class="cartao anuncio">
+  <h2>📢 ANÚNCIOS DA IGREJA</h2>
+
+  <p><strong>AVISOS IMPORTANTES</strong></p>
+
+  <p>
+    Bem-vindos à Igreja Evangélica
+    Comunidade Cristã Moriá!
+  </p>
+
+  <p>
+    Fique atento aos próximos avisos
+    e atividades da nossa igreja.
+  </p>
+
+  <p><strong>Data:</strong> Consulte a liderança da igreja.</p>
+</section>
+
+<section class="cartao">
+  <h2>⛪ Horários dos Cultos</h2>
+
+  <div class="info">
+    <p>📖 Domingo: 10h00 - Culto Devocional</p>
+
+    <p>🙏 Quarta-feira: 19h30 - Oração</p>
+
+    <p>🔥 Sexta-feira: 19h30 - Estudo Bíblico</p>
+  </div>
+</section>
+
+<section class="cartao">
+  <h2>📖 Versículo do Dia</h2>
+
+  <p>
+    Não andeis ansiosos por coisa alguma;
+    antes, em tudo, sejam os vossos pedidos
+    conhecidos diante de Deus.
+  </p>
+
+  <strong>Filipenses 4:6</strong>
+</section>
+
+<section class="cartao">
+  <h2>🎥 Vídeos e Gravações</h2>
+
+  <p>
+    Assista às pregações, louvores e
+    mensagens da nossa igreja.
+  </p>
+
+  <a class="botao videos"
+     href="https://www.youtube.com/"
+     target="_blank" rel="noopener">
+     ▶ Ver Vídeos
+  </a>
+
+  <a class="botao"
+     href="https://www.youtube.com/"
+     target="_blank" rel="noopener">
+     🎙 Gravações e Pregações
+  </a>
+
+  <p>Os vídeos necessitam de Internet.</p>
+</section>
+
+<section class="cartao">
+  <h2>📱 Fala Connosco</h2>
+
+  <p>
+    Entre em contacto com a Igreja Moriá
+    pelo WhatsApp.
+  </p>
+
+  <a class="botao whatsapp"
+     href="https://wa.me/245965841566"
+     target="_blank" rel="noopener">
+     🟢 Falar pelo WhatsApp
+  </a>
+</section>
+
+<section class="cartao">
+  <h2>📚 Bíblia Sagrada</h2>
+
+  <p>Leia e medite na Palavra de Deus.</p>
+
+  <a class="botao biblia"
+     href="https://www.bible.com/pt"
+     target="_blank" rel="noopener">
+     📖 Ler a Bíblia Online
+  </a>
+
+  <p>
+    A Bíblia online necessita de Internet.
+    A Bíblia completa offline será integrada
+    numa próxima etapa.
+  </p>
+</section>
+
+<section class="cartao">
+  <h2>🙏 Sobre Nós</h2>
+
+  <div class="info">
+    <p>
+      <strong>
+        Igreja Evangélica Comunidade Cristã Moriá.
+      </strong>
+    </p>
+
+    <p>
+      Uma família unida em Cristo,
+      dedicada à oração, adoração,
+      comunhão e divulgação da Palavra de Deus.
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>© Rivaldo João Barbosa</p>
+
+  <p>Jesus Cristo é o centro da nossa fé.</p>
+
+  <p>Igreja Evangélica Comunidade Cristã Moriá</p>
+</footer>
+
+<script>
+function atualizarEstado() {
+  const estado = document.getElementById("estado");
+
+  if (navigator.onLine) {
+    estado.textContent = "🟢 Aplicação pronta";
+  } else {
+    estado.textContent = "📴 Modo offline";
+  }
+}
+
+window.addEventListener("online", atualizarEstado);
+window.addEventListener("offline", atualizarEstado);
+
+atualizarEstado();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./sw.js")
+      .then(function(registro) {
+        console.log("MORIÁ offline preparado!");
       })
-      .catch(async function() {
-        const guardado = await caches.match(pedido);
+      .catch(function(erro) {
+        console.error("Erro no modo offline:", erro);
+      });
+  });
+}
+</script>
 
-        if (guardado) return guardado;
-
-        if (pedido.mode === "navigate") {
-          return await caches.match("./index.html");
-        }
-
-        return new Response("Sem ligação à Internet.", {
-          status: 503,
-          headers: {
-            "Content-Type": "text/plain; charset=utf-8"
-          }
-        });
-      })
-  );
-});
+</body>
+</html>
