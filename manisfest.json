@@ -1,9 +1,13 @@
+
 {
-  "name": "MORIÁ - Igreja",
+  "name": "Igreja Evangélica Comunidade Cristã Moriá",
   "short_name": "MORIÁ",
-  "start_url": ".",
+  "description": "Aplicação oficial da Igreja Evangélica Comunidade Cristã Moriá.",
+  "lang": "pt",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#f5b301",
-  "icons": [{ "src": "capa.jpg", "sizes": "512x512", "type": "image/jpeg" }]
+  "orientation": "portrait",
+  "background_color": "#f2f5f2",
+  "theme_color": "#14532d"
 }
